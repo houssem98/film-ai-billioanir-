@@ -1,0 +1,6 @@
+{
+  "name": "Salt & Static — Cinematic Storyboard Studio",
+  "description": "40-frame AI cinematic storyboard, character identity bible, continuity audit engine, and Dreamina Seedance 2.5 prompt production system for Salt & Static.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

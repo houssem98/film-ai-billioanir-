@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Salt &amp; Static — Cinematic Storyboard Studio</title>
+    <meta
+      name="description"
+      content="41-frame AI cinematic storyboard, character identity bible, continuity audit engine, and Dreamina Seedance 2.5 prompt production system for Salt &amp; Static."
+    />
+    <meta property="og:title" content="Salt &amp; Static — Cinematic Storyboard Studio" />
+    <meta
+      property="og:description"
+      content="41-frame AI cinematic storyboard, character identity bible, continuity audit engine, and Dreamina Seedance 2.5 prompt production system for Salt &amp; Static."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        var origDefineProperty = Object.defineProperty;
+        Object.defineProperty = function (target, prop, descriptor) {
+          if (target === window && prop === 'ethereum') {
+            var existing = Object.getOwnPropertyDescriptor(window, 'ethereum');
+            if (existing && !existing.configurable) {
+              return target;
+            }
+          }
+          return origDefineProperty.call(this, target, prop, descriptor);
+        };
+        window.addEventListener(
+          'error',
+          function (event) {
+            if (
+              event &&
+              typeof event.filename === 'string' &&
+              (event.filename.indexOf('chrome-extension://') === 0 ||
+                event.filename.indexOf('moz-extension://') === 0)
+            ) {
+              event.stopImmediatePropagation();
+              event.preventDefault();
+            }
+          },
+          true
+        );
+      })();
+    </script>
+  </head>
+  <body class="bg-[#0A0E12] text-[#E8ECEF] antialiased selection:bg-[#D99B38]/30 selection:text-[#F8E7C8]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
