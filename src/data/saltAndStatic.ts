@@ -410,9 +410,9 @@ const RAW_SCENES: RawSceneSeed[] = [
     lightingDetail: 'Subtle amber boat bulb under the roof beam backlighting Ali’s dark curls against deep teal-black sea.',
     emotionDetail: 'Two small lives bound together amid a crowd of strangers.',
     seedanceMotionNote: 'Boat rises and dips smoothly; Ali’s lips move in a quiet murmur; wind lifts passenger coat collars.',
-    imagePath: null,
-    auditStatus: 'pending',
-    auditNotes: 'Updated roofed-boat prompt ready (wooden plank roof canopy on vertical timber posts, hanging warm amber lanterns). Cleared outdated roofless still; awaiting Dreamina upload or image-quota reset.',
+    imagePath: '/src/assets/images/scene_06_whispered_roofed_1796316627071.jpg',
+    auditStatus: 'passed',
+    auditNotes: 'Regenerated & verified: over-the-shoulder shot beneath weathered wooden plank roof canopy and vertical timber posts with hanging amber oil lantern, Ali whispering to goat facing left in open olive-tan canvas bag showing solid brown LEFT-ear patch.',
   },
   {
     sceneNumber: 7,
@@ -434,9 +434,9 @@ const RAW_SCENES: RawSceneSeed[] = [
     lightingDetail: 'Faint warm amber under-roof boat lights reflecting thinly across dark teal-black troughs.',
     emotionDetail: 'Foreboding vulnerability on vast open water.',
     seedanceMotionNote: 'Boat wallows sluggishly over a dark swell; subtle amber lantern shimmer on churning black water.',
-    imagePath: null,
-    auditStatus: 'pending',
-    auditNotes: 'Updated roofed-boat prompt ready (full flat weathered wooden plank roof canopy on vertical timber posts). Cleared outdated roofless still; awaiting Dreamina upload or image-quota reset.',
+    imagePath: '/src/assets/images/scene_07_heavy_hull_roofed_1796316627237.jpg',
+    auditStatus: 'passed',
+    auditNotes: 'Regenerated & verified: extreme wide sea-level shot of overcrowded wooden migrant boat with full flat weathered wooden plank roof canopy on vertical timber posts, huddled passenger silhouettes, and faint amber under-roof lanterns on dark swells.',
   },
 
   // ACT II — THE THUNDERSTORM (08–13)
@@ -824,9 +824,9 @@ const RAW_SCENES: RawSceneSeed[] = [
     lightingDetail: 'Muted cold blue-grey overcast light giving subtle dark contrast to the thin blood ribbon in the water and the wet dark dorsal fins breaking the surface.',
     emotionDetail: 'Chilling dread as Ali realizes the scent of her blood is drawing circling predators.',
     seedanceMotionNote: 'Cold swell washes the plank edge, thinning the crimson ribbon into the sea; multiple dark dorsal fins turn smoothly in a slow arc circling the wooden wreckage.',
-    imagePath: null,
-    auditStatus: 'pending',
-    auditNotes: 'New Act IV scene added (thin goat blood trail in seawater + multiple circling shark dorsal fins). Custom inline-SVG schematic active; Dreamina prompt ready for keyframe upload or quota reset.',
+    imagePath: '/src/assets/images/scene_23_circling_fins_v3_1796316672010.jpg',
+    auditStatus: 'passed',
+    auditNotes: 'Generated & verified: high-angle Act IV wreckage shot in cold blue-grey mist with Ali gripping planks, goat facing left showing solid brown LEFT-ear patch and small left-shoulder superficial scrape, thin dissipating crimson blood ribbon entering seawater, and 4 dark shark dorsal fins circling in an outer perimeter (zero contact/attack).',
   },
   {
     sceneNumber: 24,
