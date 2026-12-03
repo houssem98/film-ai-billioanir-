@@ -21,25 +21,71 @@ import type {
 type StudioTab = 'overview' | 'bible' | 'board' | 'audit' | 'book';
 
 const STORAGE_KEY_FRAMES = 'salt_static_uploaded_frames_v3';
+const STORAGE_KEY_OVERRIDES = 'salt_static_scene_overrides_v3';
+
+interface PersistedSceneOverride {
+  auditStatus?: AuditStatus;
+  auditNotes?: string;
+  continuityChecks?: ContinuityChecklist;
+  prompt?: StoryboardScene['prompt'];
+  seedanceMotionNote?: string;
+}
+
+function loadJsonStorage<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+async function compressDataUrlForStorage(dataUrl: string): Promise<string> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxWidth = 1280;
+      const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        resolve(dataUrl);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<StudioTab>('overview');
   const [references, setReferences] = useState<CharacterReference[]>(INITIAL_CHARACTER_REFERENCES);
   const [scenes, setScenes] = useState<StoryboardScene[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY_FRAMES);
-      if (saved) {
-        const parsed = JSON.parse(saved) as Record<number, string>;
-        return INITIAL_SCENES.map((s) =>
-          parsed[s.sceneNumber]
-            ? { ...s, imagePath: parsed[s.sceneNumber], auditStatus: 'pending' }
-            : s
-        );
-      }
-    } catch {
-      // Ignore malformed storage
-    }
-    return INITIAL_SCENES;
+    const savedFrames = loadJsonStorage<Record<number, string>>(STORAGE_KEY_FRAMES, {});
+    const savedOverrides = loadJsonStorage<Record<number, PersistedSceneOverride>>(
+      STORAGE_KEY_OVERRIDES,
+      {}
+    );
+
+    return INITIAL_SCENES.map((s) => {
+      const uploaded = savedFrames[s.sceneNumber];
+      const override = savedOverrides[s.sceneNumber];
+      return {
+        ...s,
+        imagePath: uploaded ?? s.imagePath,
+        auditStatus: override?.auditStatus ?? (uploaded ? 'pending' : s.auditStatus),
+        auditNotes: override?.auditNotes ?? s.auditNotes,
+        continuityChecks: override?.continuityChecks ?? s.continuityChecks,
+        prompt: override?.prompt ?? s.prompt,
+        seedanceMotionNote: override?.seedanceMotionNote ?? s.seedanceMotionNote,
+      };
+    });
   });
 
   const [selectedSceneNumber, setSelectedSceneNumber] = useState<number | null>(null);
@@ -49,16 +95,33 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [activeTab]);
 
-  const persistUploadedFrame = (sceneNumber: number, dataUrl: string) => {
+  const persistSceneOverride = (sceneNumber: number, patch: PersistedSceneOverride) => {
     try {
-      const existing = JSON.parse(localStorage.getItem(STORAGE_KEY_FRAMES) || '{}') as Record<
-        number,
-        string
-      >;
+      const existing = loadJsonStorage<Record<number, PersistedSceneOverride>>(
+        STORAGE_KEY_OVERRIDES,
+        {}
+      );
+      existing[sceneNumber] = { ...existing[sceneNumber], ...patch };
+      localStorage.setItem(STORAGE_KEY_OVERRIDES, JSON.stringify(existing));
+    } catch {
+      // Storage quota fallback: keep in React state
+    }
+  };
+
+  const persistUploadedFrame = (sceneNumber: number, dataUrl: string) => {
+    const existing = loadJsonStorage<Record<number, string>>(STORAGE_KEY_FRAMES, {});
+    try {
       existing[sceneNumber] = dataUrl;
       localStorage.setItem(STORAGE_KEY_FRAMES, JSON.stringify(existing));
     } catch {
-      // Storage quota fallback: keep in React state
+      void compressDataUrlForStorage(dataUrl).then((compressed) => {
+        try {
+          existing[sceneNumber] = compressed;
+          localStorage.setItem(STORAGE_KEY_FRAMES, JSON.stringify(existing));
+        } catch {
+          // Storage quota fallback: keep in React state
+        }
+      });
     }
   };
 
@@ -69,7 +132,9 @@ export default function App() {
   };
 
   const handleUploadFrame = (sceneNumber: number, dataUrl: string) => {
+    const notes = 'Custom keyframe uploaded; ready for Stage 7 Vision Audit.';
     persistUploadedFrame(sceneNumber, dataUrl);
+    persistSceneOverride(sceneNumber, { auditStatus: 'pending', auditNotes: notes });
     setScenes((prev) =>
       prev.map((s) =>
         s.sceneNumber === sceneNumber
@@ -77,7 +142,7 @@ export default function App() {
               ...s,
               imagePath: dataUrl,
               auditStatus: 'pending',
-              auditNotes: 'Custom keyframe uploaded; ready for Stage 7 Vision Audit.',
+              auditNotes: notes,
             }
           : s
       )
@@ -89,6 +154,7 @@ export default function App() {
     updatedPrompt: StoryboardScene['prompt'],
     seedanceMotionNote: string
   ) => {
+    persistSceneOverride(sceneNumber, { prompt: updatedPrompt, seedanceMotionNote });
     setScenes((prev) =>
       prev.map((s) =>
         s.sceneNumber === sceneNumber
@@ -99,6 +165,7 @@ export default function App() {
   };
 
   const handleUpdateAudit = (sceneNumber: number, status: AuditStatus, notes: string) => {
+    persistSceneOverride(sceneNumber, { auditStatus: status, auditNotes: notes });
     setScenes((prev) =>
       prev.map((s) =>
         s.sceneNumber === sceneNumber
@@ -114,10 +181,15 @@ export default function App() {
         if (s.sceneNumber !== sceneNumber) return s;
         const nextChecks = { ...s.continuityChecks, [key]: !s.continuityChecks[key] };
         const allPassed = Object.values(nextChecks).every(Boolean);
+        const nextStatus: AuditStatus = allPassed ? 'passed' : 'flagged';
+        persistSceneOverride(sceneNumber, {
+          continuityChecks: nextChecks,
+          auditStatus: nextStatus,
+        });
         return {
           ...s,
           continuityChecks: nextChecks,
-          auditStatus: allPassed ? 'passed' : 'flagged',
+          auditStatus: nextStatus,
         };
       })
     );
@@ -234,6 +306,7 @@ export default function App() {
           <ContinuityAuditView
             scenes={scenes}
             onSelectScene={setSelectedSceneNumber}
+            onUploadFrame={handleUploadFrame}
             onUpdateAudit={handleUpdateAudit}
             onToggleCheck={handleToggleCheck}
           />

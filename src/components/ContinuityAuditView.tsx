@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Check, Flag, Loader2, ShieldCheck } from 'lucide-react';
+import { Check, Flag, Loader2, ShieldCheck, Upload } from 'lucide-react';
 import { ACT_DEFINITIONS } from '../data/saltAndStatic';
 import type { AuditStatus, ContinuityChecklist, StoryboardScene } from '../types/storyboard';
 import { SceneFallbackArt } from './SceneFallbackArt';
@@ -7,6 +7,7 @@ import { SceneFallbackArt } from './SceneFallbackArt';
 interface ContinuityAuditViewProps {
   scenes: StoryboardScene[];
   onSelectScene: (sceneNumber: number) => void;
+  onUploadFrame: (sceneNumber: number, dataUrl: string) => void;
   onUpdateAudit: (sceneNumber: number, status: AuditStatus, notes: string) => void;
   onToggleCheck: (sceneNumber: number, key: keyof ContinuityChecklist) => void;
 }
@@ -27,6 +28,7 @@ const CRITERIA_LABELS: { key: keyof ContinuityChecklist; label: string }[] = [
 export const ContinuityAuditView: React.FC<ContinuityAuditViewProps> = ({
   scenes,
   onSelectScene,
+  onUploadFrame,
   onUpdateAudit,
   onToggleCheck,
 }) => {
@@ -69,6 +71,19 @@ export const ContinuityAuditView: React.FC<ContinuityAuditViewProps> = ({
     } finally {
       setAuditingScene(null);
     }
+  };
+
+  const handleUpload = (e: React.ChangeEvent<HTMLInputElement>, sceneNumber: number) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setFailedImages((prev) => ({ ...prev, [sceneNumber]: false }));
+        onUploadFrame(sceneNumber, reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   return (
@@ -219,6 +234,19 @@ export const ContinuityAuditView: React.FC<ContinuityAuditViewProps> = ({
                   })}
                   <td className="py-3 px-4 text-right">
                     <div className="inline-flex items-center gap-2">
+                      <label
+                        title="Upload rendered PNG/JPG for this scene"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-white/15 hover:border-white/30 text-[11px] text-[#C4CDD5] hover:text-white whitespace-nowrap cursor-pointer"
+                      >
+                        <Upload className="w-3 h-3" />
+                        <span>Attach</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => handleUpload(e, scene.sceneNumber)}
+                          className="sr-only"
+                        />
+                      </label>
                       {scene.imagePath && (
                         <button
                           type="button"
