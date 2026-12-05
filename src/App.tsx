@@ -6,6 +6,7 @@ import { OverviewView } from './components/OverviewView';
 import { ProductionBookView } from './components/ProductionBookView';
 import { SceneInspectorModal } from './components/SceneInspectorModal';
 import { StoryboardGridView } from './components/StoryboardGridView';
+import { UpdatedScenesView } from './components/UpdatedScenesView';
 import {
   generateProductionBibleMarkdown,
   INITIAL_CHARACTER_REFERENCES,
@@ -18,7 +19,7 @@ import type {
   StoryboardScene,
 } from './types/storyboard';
 
-type StudioTab = 'overview' | 'bible' | 'board' | 'audit' | 'book';
+type StudioTab = 'overview' | 'bible' | 'board' | 'update' | 'audit' | 'book';
 
 const STORAGE_KEY_FRAMES = 'salt_static_uploaded_frames_v3';
 const STORAGE_KEY_OVERRIDES = 'salt_static_scene_overrides_v3';
@@ -29,6 +30,8 @@ interface PersistedSceneOverride {
   continuityChecks?: ContinuityChecklist;
   prompt?: StoryboardScene['prompt'];
   seedanceMotionNote?: string;
+  isUpdated?: boolean;
+  updateTag?: string;
 }
 
 function loadJsonStorage<T>(key: string, fallback: T): T {
@@ -79,6 +82,8 @@ export default function App() {
       return {
         ...s,
         imagePath: uploaded ?? s.imagePath,
+        isUpdated: override?.isUpdated ?? (uploaded ? true : s.isUpdated),
+        updateTag: override?.updateTag ?? (uploaded ? 'Custom Upload' : s.updateTag),
         auditStatus: override?.auditStatus ?? (uploaded ? 'pending' : s.auditStatus),
         auditNotes: override?.auditNotes ?? s.auditNotes,
         continuityChecks: override?.continuityChecks ?? s.continuityChecks,
@@ -134,13 +139,20 @@ export default function App() {
   const handleUploadFrame = (sceneNumber: number, dataUrl: string) => {
     const notes = 'Custom keyframe uploaded; ready for Stage 7 Vision Audit.';
     persistUploadedFrame(sceneNumber, dataUrl);
-    persistSceneOverride(sceneNumber, { auditStatus: 'pending', auditNotes: notes });
+    persistSceneOverride(sceneNumber, {
+      auditStatus: 'pending',
+      auditNotes: notes,
+      isUpdated: true,
+      updateTag: 'Custom Upload',
+    });
     setScenes((prev) =>
       prev.map((s) =>
         s.sceneNumber === sceneNumber
           ? {
               ...s,
               imagePath: dataUrl,
+              isUpdated: true,
+              updateTag: 'Custom Upload',
               auditStatus: 'pending',
               auditNotes: notes,
             }
@@ -215,6 +227,7 @@ export default function App() {
     { id: 'overview', label: 'Overview' },
     { id: 'bible', label: 'Character Bible' },
     { id: 'board', label: `${scenes.length}-Frame Board` },
+    { id: 'update', label: 'Update' },
     { id: 'audit', label: 'Continuity Audit' },
     { id: 'book', label: 'Production Book' },
   ];
@@ -296,6 +309,14 @@ export default function App() {
         )}
         {activeTab === 'board' && (
           <StoryboardGridView
+            scenes={scenes}
+            onSelectScene={setSelectedSceneNumber}
+            onUploadFrame={handleUploadFrame}
+            onOpenAnimatic={() => setShowAnimatic(true)}
+          />
+        )}
+        {activeTab === 'update' && (
+          <UpdatedScenesView
             scenes={scenes}
             onSelectScene={setSelectedSceneNumber}
             onUploadFrame={handleUploadFrame}

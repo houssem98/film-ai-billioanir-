@@ -223,15 +223,45 @@ export const StoryboardGridView: React.FC<StoryboardGridViewProps> = ({
                 {/* 16:9 Visual Container */}
                 <div className="relative aspect-video bg-[#070A0D] border-b border-white/10 overflow-hidden">
                   {scene.imagePath && !failedImages[scene.sceneNumber] ? (
-                    <img
-                      src={scene.imagePath}
-                      alt={`Scene ${numLabel} — ${scene.title}`}
-                      referrerPolicy="no-referrer"
-                      onError={() =>
-                        setFailedImages((prev) => ({ ...prev, [scene.sceneNumber]: true }))
-                      }
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                    />
+                    scene.previousImagePath ? (
+                      <div className="w-full h-full grid grid-cols-2 gap-1.5 p-2 items-center bg-[#070A0D]">
+                        <div className="relative aspect-video rounded overflow-hidden border border-white/15 bg-[#0A0E12]">
+                          <img
+                            src={scene.previousImagePath}
+                            alt={`Scene ${numLabel} Previous — ${scene.title}`}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover opacity-85 group-hover:opacity-100 transition-opacity"
+                          />
+                          <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/75 text-[10px] font-mono-tabular text-[#A8B3BE]">
+                            Old
+                          </span>
+                        </div>
+                        <div className="relative aspect-video rounded overflow-hidden border border-[#D99B38]/60 bg-[#0A0E12]">
+                          <img
+                            src={scene.imagePath}
+                            alt={`Scene ${numLabel} New — ${scene.title}`}
+                            referrerPolicy="no-referrer"
+                            onError={() =>
+                              setFailedImages((prev) => ({ ...prev, [scene.sceneNumber]: true }))
+                            }
+                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                          />
+                          <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/80 text-[10px] font-mono-tabular text-[#D99B38]">
+                            New
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <img
+                        src={scene.imagePath}
+                        alt={`Scene ${numLabel} — ${scene.title}`}
+                        referrerPolicy="no-referrer"
+                        onError={() =>
+                          setFailedImages((prev) => ({ ...prev, [scene.sceneNumber]: true }))
+                        }
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                      />
+                    )
                   ) : (
                     <SceneFallbackArt scene={scene} actDef={actDef} compact />
                   )}

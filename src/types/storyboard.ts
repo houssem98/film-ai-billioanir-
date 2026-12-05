@@ -83,6 +83,9 @@ export interface StoryboardScene {
   narrationCue: string;
   seedanceMotionNote: string;
   imagePath: string | null;
+  previousImagePath?: string | null;
+  isUpdated?: boolean;
+  updateTag?: string;
   prompt: StructuredPrompt;
   auditStatus: AuditStatus;
   auditNotes: string;

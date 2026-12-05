@@ -214,19 +214,53 @@ export const SceneInspectorModal: React.FC<SceneInspectorModalProps> = ({
         <div className="flex-1 overflow-y-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Left Column: 16:9 Frame + Upload + Continuity Audit */}
           <div className="lg:col-span-6 space-y-6">
-            <div className="relative aspect-video rounded-lg overflow-hidden border border-white/15 bg-[#070A0D]">
-              {scene.imagePath && !imgFailed ? (
-                <img
-                  src={scene.imagePath}
-                  alt={scene.title}
-                  referrerPolicy="no-referrer"
-                  onError={() => setImgFailed(true)}
-                  className="w-full h-full object-cover"
-                />
+            {scene.imagePath && !imgFailed ? (
+              scene.previousImagePath ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <p className="text-[11px] font-mono-tabular text-[#8E9BA8]">
+                      Previous Frame (Archived)
+                    </p>
+                    <div className="relative aspect-video rounded-lg overflow-hidden border border-white/15 bg-[#070A0D]">
+                      <img
+                        src={scene.previousImagePath}
+                        alt={`${scene.title} — Previous`}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <p className="text-[11px] font-mono-tabular text-[#D99B38]">
+                      New Frame (Active · P14v2_F01)
+                    </p>
+                    <div className="relative aspect-video rounded-lg overflow-hidden border border-[#D99B38]/60 bg-[#070A0D]">
+                      <img
+                        src={scene.imagePath}
+                        alt={`${scene.title} — New`}
+                        referrerPolicy="no-referrer"
+                        onError={() => setImgFailed(true)}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  </div>
+                </div>
               ) : (
+                <div className="relative aspect-video rounded-lg overflow-hidden border border-white/15 bg-[#070A0D]">
+                  <img
+                    src={scene.imagePath}
+                    alt={scene.title}
+                    referrerPolicy="no-referrer"
+                    onError={() => setImgFailed(true)}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              )
+            ) : (
+              <div className="relative aspect-video rounded-lg overflow-hidden border border-white/15 bg-[#070A0D]">
                 <SceneFallbackArt scene={scene} actDef={actDef} />
-              )}
-            </div>
+              </div>
+            )}
 
             {/* Frame Actions */}
             <div className="flex flex-wrap items-center gap-3">

@@ -195,15 +195,37 @@ export const ContinuityAuditView: React.FC<ContinuityAuditViewProps> = ({
                   </td>
                   <td className="py-3 px-3">
                     {scene.imagePath && !failedImages[scene.sceneNumber] ? (
-                      <img
-                        src={scene.imagePath}
-                        alt={scene.filename}
-                        referrerPolicy="no-referrer"
-                        onError={() =>
-                          setFailedImages((prev) => ({ ...prev, [scene.sceneNumber]: true }))
-                        }
-                        className="w-16 h-9 object-cover rounded border border-white/15"
-                      />
+                      scene.previousImagePath ? (
+                        <div className="flex items-center gap-1">
+                          <img
+                            src={scene.previousImagePath}
+                            alt={`${scene.filename} old`}
+                            title="Previous"
+                            referrerPolicy="no-referrer"
+                            className="w-12 h-7 object-cover rounded border border-white/15 opacity-80"
+                          />
+                          <img
+                            src={scene.imagePath}
+                            alt={scene.filename}
+                            title="New (P14v2_F01)"
+                            referrerPolicy="no-referrer"
+                            onError={() =>
+                              setFailedImages((prev) => ({ ...prev, [scene.sceneNumber]: true }))
+                            }
+                            className="w-12 h-7 object-cover rounded border border-[#D99B38]/60"
+                          />
+                        </div>
+                      ) : (
+                        <img
+                          src={scene.imagePath}
+                          alt={scene.filename}
+                          referrerPolicy="no-referrer"
+                          onError={() =>
+                            setFailedImages((prev) => ({ ...prev, [scene.sceneNumber]: true }))
+                          }
+                          className="w-16 h-9 object-cover rounded border border-white/15"
+                        />
+                      )
                     ) : (
                       <div
                         title="Awaiting photorealistic render · Schematic active"
